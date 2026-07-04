@@ -1,0 +1,1062 @@
+~~NOCACHE~~
+====== SCONE Version History ======
+
+==== SCONE 2.4.4 ====
+//Released June 4, 2026//
+
+=== New Features ===
+  * SCONE Studio
+    * Added the ability to add notes to optimization results (via Ctrl + Shift + N)
+    * Gait Analysis now shows stride width
+    * Gait Analysis can now show swing start as a vertical bar, configure in Preferences
+    * MuscleAnalysis now includes ligament data
+    * External forces can now be visualized as a single arrow per leg
+    * You can now press enter on a selection of .pt files to evaluate them all
+    * SCONE now automatically creates a corresponding .scone scenario when opening a .osim file
+    * Added setting for depth to which to expand Evaluation Report tree
+    * Added option to use alternative file Save As dialog window, to prevent hidden cursor issue on Windows
+    * Added option to specify a default output folder for videos
+  * SCONE Features
+    * Add muscle_limit_input_type setting to Model, for either C1 or C2 (default) continuous soft input limiting
+    * ParInitSettings now supports value_factor and value_offset
+  * Measures
+    * StepMeasure now support stride_width, also shown in Gait Analysis
+    * DofMeasure use_average_acceleration_per_frame
+    * JointMeasure for measuring joint limit_torque, muscle_torque, motor_torque and joint_force
+    * Measures now have scale_weight_by_relative_duration option to lower the weight of a measure if the simulation terminates early
+    * Added EffortMeasure store_individual_muscle_effort_details setting for effort breakdown details
+  * Controllers  
+    * New FeedForward Controller Function: PieceWiseCubicSpline
+    * PieceWiseConstant and PieceWiseLinear now have optional control_point_t0
+  * SconePy and Lua scripting
+    * SconePy now supports NumPy 2
+    * Python and Lua api now support contact_forces() to get all contact forces acting on a body per geometry
+    * SconePy and Lua now have self_contact_force() and ground_reaction_force()
+    * SconePy.Joint.muscle_moment()
+    * Added LuaJoint:muscle_moment(), LuaMuscle:dof_moment()/dof_moment_arm(), LuaMuscle:joint_moment()/joint_moment_arm()
+    * LuaBody has_parent(), parent_joint(), parent_body(); LuaJoint parent(), child()
+  * New Hyfydy features
+    * Joints can now automatically deduce either pos_in_parent or pos_in_child when child body is correctly placed
+    * ref_ori can now be omitted for 3-dof joints if both bodies are connected
+    * Added MaterialModifier to optimize material stiffness, damping and friction
+    * Added GeometryModifier to optimize contact geometry radius and offset
+    * Add support for optimizing muscle path and radius in MuscleModifier and LigamentModifier
+
+=== Updates ===
+  * Added support for .vtp files without normal data
+  * Muscle Analysis can now show moment and mtu_moment
+  * Muscle Analysis can now show unnormalized data based on setting
+  * Reduced Analysis memory footprint
+  * Increased maximum width of Optimization Results window
+  * Convert scenario now uses ModelHyfydyPrecise, added Set limits to zero for locked coordinates
+  * Show .zml files in results browser
+  * Benchmarks with ctrl+shift+p now complete quicker
+  * Improved Message logging performance and stability
+  * StepMeasure now shows more details in signature
+  * Improved OpenSim model conversion for cylindrical muscle wrapping, WeldJoint, PinJoint, and locked Coordinates
+  * ConstantFunction value can now have any name (e.g. C0)
+  * Muscle data now includes active_fiber_power
+  * BodyMeasure now has option use_local_direction
+  * MimicMeasure now always applies early termination penalty
+  * BodyPostureMuscleSensor now flips moment arm if target body is muscle origin
+  * Referenced parameter name can now be scoped
+  * GaitStateController now includes name (if any) in analysis data
+  * FeedForwardController now stores data for analysis
+
+=== Fixes ===
+  * Fixed memory leak in Gait Analysis
+  * Optimization results no longer show incorrect summary for folders with identical names
+  * Turning of tendon visualization now works correctly
+  * Inactive Springs are now hidden
+  * CompositeController now logs single message when multiple children have no name
+  * mtu_power data now has correct sign
+  * Muscles and Ligaments now correctly compute joints they act upon, even if origin and insertion are reversed
+  * BodyHfd contact forces are now correct for contacts between dynamic bodies, added GetGroundContactForce() for Leg::GetLoad() backwards compatibility
+
+==== SCONE 2.4.3 ====
+//Released December 18, 2025//
+
+=== New Features ===
+  * SCONE Studio can now export all scenario files to a new folder (File -> Export Scenario)
+  * Hyfydy models now support cylinder wrapping for muscles and ligaments
+  * Convert to Hyfydy now uses wrapping cylinders, tendon strain muscle parameters, ball_socket_joint and weld_joint
+  * GaitAnalysis can now show swing start events and average match with norm data
+  * Added support for different output formats: sto (default), txt (tab separated values), stob (binary sto, for better performance)
+  * ModelHfd supports better box-capsule collision detection via use_extended_box_capsule_collision
+  * JointHfd now outputs motor_torque
+  * ModelHyfydy now has joint_rotational_damping option
+  * BodyModifier now supports the use of "inertia" to scale all inertia components or individual components via inertia_x/y/z
+  * Added get_custom_value_names() to SconePy and Lua API to get a list of all custom values
+  * Added LuaDof:set_position(pos), set_velocity(vel), is_rotational(), rotation_axis() and LuaModel:init_state_from_dofs()
+  * Added SconePy Model.set_custom_value()/get_custom_value()/has_custom_value()
+  * Added SconePy Model.set_store_data_profile() to use minimal storage for results
+  * SconePy and Lua now support Model.get_ray_distance( position, direction, max_dist ), which returns the distance until a ray collides with a collision geometry, up until max_dist
+  * SconePy and Lua scripts now support set_max_muscle_activation() and set_min_muscle_activation()
+  * SconePy and Lua scripts now support limit_torque(), motor_torque(), SconePy has actuator_torque() and various functions to access muscle moments over joints or Dofs
+  * SconePy now has find_body(), find_joint(), etc. to find individual model components
+  * SconePy Muscle now has mass(), pcsa() and volume()
+  * DofReflex can now use DOF acceleration
+  * CompositeController now has dual_sided and symmetric options
+  * ScriptController can now use par:random_seed(), to get a deterministic random seed based on the current parameter values
+  * Model now has 'muscle_activation' setting to define min/max activation per muscle
+  * EffortMeasure now has option to weight muscle activation by muscle volume (use_muscle_volume_weighting)
+  * EffortMeasure now has include and exclude settings to determine which muscles to include
+  * The data storage settings for RL evaluations can now be changed via Preferences -> Advanced -> data_minimal
+  * GaitMeasure now has option always_apply_early_termination_penalty to indicate if the penalty should be applied even if another Measure caused the simulation to terminate early
+  * GaitStateController now has option allow_stance_swing_transition
+  * Added support for MuscleGroup, to group different muscles and control them as a single actuator
+  * The maximum of concurrent sconegym evaluations can now be configured
+  * Added File menu option to export Model muscle information to a .musinf file
+  * Evaluation Result window now shows Termination Reason when a Measure caused the simulation to terminate early
+  * Model properties Contact Geometry now shows material
+  * Ligaments now change color based on tension
+  * Added Viewer setting for setting the camera near and far plane
+  * The evaluation UI is now more responsive with complex Hyfydy simulations
+
+=== Updates ===
+  * Both the com_pos/com_lin_vel and the origin pos/lin_vel are now stored when selecting 'Output body position and orientation'
+  * Files of type .osim and .hfd are now also visible in the results browser, opening them no longer displays a warning
+  * The editor no longer automatically adds closing brackets and quotes by default, this setting can be changed in Preferences -> Scone Studio -> Editor
+  * CmaOpimizer enable_boundary_transfer is now turned on by default, as leaving it off could significantly reduce optimization performance
+  * DofSensors now automatically adjust unsided parent dof sign and include parent in name
+  * SconeStudio now also reloads the scenario when included scenario files are modified
+  * Show Contact Geometry shortcut is now Alt+Shift+C
+  * Added "Request Hyfydy License" option to Help menu
+  * Show warning instead of error if follow body does not exist
+  * Muscle wrapping line geometry is now non-transparent for better visibility
+  * Improved Viewer shadows for muscles, ligaments and springs
+  * Added THIRD_PARTY_NOTICES.md and licenses and updated Help About
+
+=== Fixes ===
+  * ModelHfdPrecise now works properly on Linux
+  * LuaBody.add_external_force() now applies force to COM by default for OpenSim models
+  * LuaBody:set_com_pos() now sets the actual com_pos instead of the origin pos
+  * muscle_input_soft_limits are now RELATIVE values between 0 and 1
+  * Fixed error when loading a scenario without a root body
+  * Camera mode is no longer automatically adjusted when reloading the same scenario
+
+==== SCONE 2.4.2 ====
+//Released May 1, 2025//
+
+=== New Features ===
+  * 3D Viewer now has three camera modes: Static, Dynamic and Tracking
+  * Static Camera is now automatically selected based on whether the model has a static root (after opening a scenario)
+  * New BodyPostureMuscleReflex, which is a reflex that rotates a Body towards a target orientation, based on the current Muscle moment arm
+  * ModelHfd now supports model_options, joint_stiffness_multiplier and joint_limit_stiffness_multiplier
+  * ModelHfd can now personalize muscle parameters using a model_personalization_file (.musinf)
+
+=== Updates ===
+  * Editor font is now slightly bigger on macOS
+  * Toggling comments in text editor (''Ctrl+/'') now keeps indentation
+  * Scripts now support LuaMuscle.cos_pennation_angle() and LuaMuscle.pennation_angle_at_optimal()
+  * Scripts now support scone.quat_from_euler_rad(x, y, z)
+  * Evaluation Report is now expanded to level 2
+  * The command used for evaluating .pt files is now shown in Messages
+  * Joint axes are now shown in 3D visualizer
+  * Visualizer body axes length can now be configured
+
+=== Fixes ===
+  * ScriptController/ScriptMeasure no longer crash when providing invalid arguments to a function
+  * OpenSim Models no longer use ground as the root body
+  * Fixed model geometry names in Examples
+  * Improved warning message when could not find dof
+
+==== SCONE 2.4.1 ====
+//Released February 27, 2025//
+
+=== New Features ===
+  * New ScriptController features:
+    * Added the ability to create delayed sensors and actuators in ScriptController
+      * LuaMuscle now has create_delayed_muscle_X_sensor() and create_delayed_muscle_actuator()
+      * LuaDof now has create_delayed_position_sensor(), create_delayed_velocity_sensor()
+      * See new Tutorial 6d for more information
+    * Support for control parameters, which allows reflex modulation (see Tutorial 6c)
+      * controller.set_control_parameter(name, value)
+      * controller.get_control_parameter(name)
+      * controller.get_control_parameter_names()
+      * controller.create_control_parameter()
+      * See new Tutorial 6c for more information
+    * New LuaSpring class for controlling springs
+    * LuaMuscle now supports force_velocity_multiplier(), moment_arm(dof) and moment_arm_3D(joint)
+    * LuaDof now has actuator_torque()
+  * New SconePy features:
+    * Added new gait_reflex_modulation_example.py
+    * sconepy.load(model, par_file) for loading a model with a parameter set
+    * Model.set_control_parameter(name, value)
+    * Model.get_control_parameter(name)
+    * Model.get_control_parameter_names()
+    * SconePy.Scenario.get(key)
+    * Many API documentation updates
+  * New Tutorials for Script Reflex Modulation and Neural Delays
+  * New viewer shortcut Shift+X/Y/Z to place camera in opposite direction of X/Y/Z
+  * Static Camera shortcut key
+  * Model Info now includes Contact Geometries
+  * Added option use_simbody_material_combine_method to use Simbody method for combining different materials (default = 1)
+
+=== Updates ===
+  * BodyMeasure now supports target_position and target_orientation
+  * GaitMeasure now has option use_height_wrt_feet to measure termination height relative to average foot position
+  * Show message window when evaluating .pt files
+  * GaitStateController now supports Reset(), for use in SconePy
+  * com_offset is now shown in Body Model Properties
+  * sconetools.py now checks SCONE_PATH environment variable and LocalAppData (Windows)
+  * Convert Model now has Use Body Mass Threshold option
+  * Object geometries are show as body geometry
+
+=== Fixes ===
+  * ModelHyfydyPrecise now also works on Linux
+  * Fixed contact point calculation for box-sphere collisions, added use_legacy_box_sphere_collision for backwards compatibility
+  * Spring now correctly handles body_frame offsets
+  * planar_joint_force_pnld joint limits are now correct beyond +/-90 degree rotations, added use_legacy_planar_joint_limits for backwards compatibility
+  * Updated Uneven Terrain examples to work with box-sphere collision fix and planar_joint_force_pnld fix
+  * ScriptController and ScriptMeasure now show an error message (instead of crashing) when passing an invalid object to a Lua function
+  * sconepy.Model.reset() now works properly with Reflex Controllers
+  * Evaluation data can now be stored even when simulation is aborted
+  * External moment visualization is now consistent with joint moment visualization
+  * Convert to Hyfydy no longer crashes when the model is already a Hyfydy model
+  * Calling reset() on a model with neural delays no longer causes a crash (SconePy)
+  * Parameter init statement with locked = 1 now respects include and exclude
+
+==== SCONE 2.4.0 ====
+//Released October 28, 2024//
+
+=== Major New Features ===
+  * New Interactive Mode, which lets you interact with models in real-time (see the new "Interactive Demo" example)
+  * You can now load .scone scenarios and run optimizations via the SconePy Python interface (see "SconePy/optimization_example.py")
+  * Hyfydy now supports double-precision floating point simulation through ModelHyfydyPrecise
+  * ScriptControllers can now modulate reflex parameters of child Controllers during a simulation
+  * Optional soft lower and upper limits for muscle inputs (see the new "Soft Limits" examples)
+  * Several new and updated Examples (see the "Examples" folder)
+
+=== Updates ===
+  * Viewer
+    * Improved the visualization of force and moment arrows
+    * Viewer camera light position can now be configured via viewer.camera_light_offset
+    * Changing the camera during playback now uses smooth transitions
+    * Camera orbit velocity can now be set to Slow, Medium or Fast
+    * 3D Viewer can now display auxiliary geometry such as wrapping geometry
+    * Creating videos now defaults to the same base filename as the .par or .scone file
+    * New View option: Joint Reaction Forces
+  * SconePy
+    * sconepy.Vec3 and sconepy.Quat now have constructors and support multiplication and division, addition and subtraction, negation, length(), dot() and normalize()
+    * SconePy Body now has members point_pos(), point_vel(), and point_acc()
+  * SconeGym
+    * External sconegym evaluations are now queued to reduce processor load
+    * Checkpoints (.pt) are now evaluated in the background, with additional configuration options
+    * Improved display of sconegym results in Results Browser
+    * Added option to evaluate multiple .pt files by right-clicking on a selection
+  * Coordinates
+    * Coordinate slider number boxes are no longer clamped to ranges
+    * New option file.playback_start, for setting the default playback start time
+    * The Reset Coordinates button now reverts all coordinates to their default values instead of zero
+  * Model Conversion Tool
+    * Model Conversion now provides option to keep OpenSim Body origin
+    * Convert to Hyfydy now unchecks 'Use pin joints' by default
+  * Data storage
+    * New data channel: simulation_frequency_average
+    * Data storage now has separate 'detailed muscle properties' setting
+  * SequentialController can now use the same controller(s) multiple times, individual parameter names can be specified using the child_names setting
+  * EffortMeasure now supports MuscleActivation measure
+  * ModelHfd option: enable_collision_between_objects
+  * Optimizations now use a thread pool by default (see settings -> optimizer -> evaluator)
+  * BodyMeasure now has 'scale' parameter to scale the magnitude of measured X, Y and Z components
+
+=== Fixes ===
+  * Fixed "Assertion failure: model_"  error messages
+  * Empty line comments (starting with ''#'') are now handled correctly
+  * Muscle Analysis moment arms are now derived directly from MTU length change, avoiding occasional incorrect values
+  * ReflexController parameter names now always respect ''symmetric = 1''
+  * ScriptController now writes data from child Controllers
+  * Contact force stiffness is now converted to Hyfydy correctly with OpenSim4 models
+  * Mesh color settings are now handled properly
+
+==== SCONE 2.3.1 ====
+//Released April 26, 2024//
+
+=== SCONE Updates ===
+  * New examples: Model Scaling, 3D Treadmill Gait, Joint Motor Jump
+  * Added option to scale Hyfydy models using new ''BodyModifier'', ''MuscleModifier'' and ''ModelModifier'' (see scaling example)
+  * CompositeMeasure now has a setting 'use_first_non_zero_result', which makes it behave like a tiered objective function, in which subsequent child measures are only used after previous measures become zero.
+  * Added ''Constant'' function for ''FeedForwardController''
+  * Scripting Features
+    * ScriptContoller and ScriptMeasure can now store global values in a LuaModel, which can be accessed in other scripts acting on the same model, via ''set_custom_value()'', ''get_custom_value()'' and ''has_custom_value()''
+    * Added ''set_gravity()'' script function to LuaModel
+    * LuaFrame now supports ''set_vec3()''
+
+=== SCONE Studio Updates ===
+  * Users can now right click on a .par file to directly copy it from the results browser to the current scenario folder, making it easier to initialize optimizations from previous results
+  * 3D Viewer updates
+    * Muscle visualization width can now be set to Fixed, PCSA and Dynamic PCSA (default)
+    * Camera positions can now be stored and retrieved using 'Control + 1-9' and '1-9'
+    * Clicking on a body in the 3D viewer now shows the local point coordinates
+    * Model Geometry folders are now automatically remembered, so that geometry loads correctly during results playback
+    * New viewer setting to control if joint forces and torques are in parent or child direction
+    * Display geometry can now be mirrored, either by finding a mirrored mesh file or mirroring a vtp on load
+
+=== Fixes ===
+  * Improved detection of the main .scone file when multiple .scone files are open
+  * Line number column in editor window is now always at least two characters wide
+  * Selecting bodies with named geometry now works correctly
+  * Improved visibility of selected items in inactive windows
+  * SCONE Studio now shows a more informative error message when trying to use an OpenSim 4 model on Linux or macOS
+  * Show/hide contact geometries from single bodies now works correctly
+  * Model Conversion now correctly handles rotational joints attached to the ground
+  * GaitMeasure can now handle min_velocity = 0 (useful for treadmills)
+  * SequentialController signature is now the same as CompositeController
+  * Model Converter now correctly computes inertia for 3D welded OpenSim bodies
+  * SequentialController now corrects for child controller start time
+  * ModelConverter now correctly rounds down small numbers
+  * GaitMeasure and EffortMeasure now handle scenarios in which the ground body is moving
+  * Updated SconePy examples to use the latest models and settings
+
+==== SCONE 2.3.0 ====
+//Released December 14, 2023//
+
+=== New Features ===
+  * Full integration and support for Reinforcement Learning research via the SconePy Python API, see https://scone.software/doku.php?id=sconepy for more details
+  * New Model Analysis window, for plotting muscles properties against model coordinates
+  * New Examples and Tutorials based on improved models, including 3D gait examples
+
+=== SCONE Studio Updates ===
+  * 3D viewer updates
+    * Ground tiles now remain visible when the model moves beyond the ground plane size
+    * Viewer now has a separate default color for object geometry
+    * Improved shadow rendering when mulitple objects are in the scene
+    * Improved shadow rendering for scenes with static geometry
+    * Added option to disable shadow casting for force arrows and static geometry
+    * Contact geometry can now be hidden without hiding static geometry
+    * Default contact geometry color is now the same as bone color
+    * Contact force arrows can now be semi-transparent
+    * Added option to automatic orbit the camera during playback
+    * Playback speed can now be changed while making a video
+  * You can now click on the Analysis graph legend to move it out of the way
+  * Fixed dark mode support for macOS
+
+=== SCONE Updates ===
+  * Models now support min/max_muscle_activation and min/max_individual_muscle_activation; both can be used as optimization parameters
+  * Hyfydy models now support ligaments (preview)
+  * NoiseController now supports deterministic randomized random seeds when random_seed = 0
+  * GaitMeasure option continue_after_fall [s]
+  * Removed warning "Multiple child controllers have no name"
+  * Muscles in Model Info now contain muscle path
+  * LuaModel find_body_index
+
+=== Fixes ===
+  * 3D viewer camera now keeps focus point when setting the camera position (using r, x, y or z)
+  * Muscle excitation values in OpenSim models are now correctly clamped when queried; this slightly increases the overall metabolic energy consumption measures for OpenSim models (fixes #7)
+  * Removed defunct sconepy.Muscle.set_excitation(), fixes #6
+  * Automatic reload now also works after Save As
+  * Active scenario now favors current tab
+  * Missing Gait Analysis plot data is now a warning instead of an error
+  * SCONE Studio now opens .scone files when clicked
+  * The 'discard' button now works properly when reloading a file with edits
+
+==== SCONE 2.2.1 ====
+//Released June 7, 2023//
+
+=== New Features ===
+  * SCONE Studio now automatically reloads open files that were modified in another editor
+  * ScriptController can now have child Controllers, which can be enabled/disabled from within the script update() function
+  * Hyfydy now supports sphere-capsule and capsule-capsule collisions
+  * Hyfydy has a major increase in collision performance when there are many collision geometries
+
+=== Updates ===
+  * Reflex min/max_control_value can now be optimized
+  * Added SconePy.Model.get_tendon_length()
+  * Simulation statistics now includes simulation_step_size and simulation_step_count
+  * EffortMeasure now stores individual muscle efforts for Wang2012 and Uchida2016
+  * Default contact geometry transparency is now 0.5
+  * Progress bar during evaluation is now more responsive
+  * Model asymmetry check now shows specific asymmetries
+
+=== Fixes ===
+  * DofMeasure units are now in meters for translational Dofs, added "in_degrees" setting for rotational Dofs (default = 1)
+  * SequentialController now only writes data for the active controller, preventing controller data from being overwritten by inactive controllers
+
+==== SCONE 2.2.0 ====
+//Released April 9, 2023//
+
+=== New Features ===
+  * gui_profiler
+  * Messages log level can now be set in Preferences -> Scone Studio -> User Interface Settings
+
+=== Updates ===
+  * Updated progress graph refresh rate and message
+  * 3D Viewer can now visualize contact forces using a single arrow per body (Preferences -> User Interface -> Combine body contact forces)
+  * Objectives can now be evaluated even if they contain no free parameters
+  * Analysis view now has maximum zoom level and better edge handling
+  * Data analysis and playback now remains available after simulation errors
+  * Models can now be evaluated without ModelObjective; S: scone
+
+==== SCONE 2.2.0 ====
+//Released April 3, 2023//
+
+=== New Features ===
+  * SCONE is now officially supported on macOS
+  * SconePy now supports using SCONE Measures to be used for Reinforcement Learning via ''current_measure()''
+  * Hyfydy models now use a new integrator by default, increasing both performance and accuracy
+
+=== Updates ===
+  * Hyfydy Tutorials and Examples no longer include HfdConfig
+  * Optimization / Evaluation
+    * Optimizers now have use_best_as_mean setting
+    * Objectives can now be evaluated even if they contain no free parameters
+    * Models can now be evaluated without ModelObjective; S: scone
+    * Controllers and Measures can now be defined inside Models without type property
+  * SconePy
+    * sconepy.quaternion.get_rotation_vector()
+    * sconepy.Body.com_acc(), ang_acc()
+    * sconepy.model.log_measure_report()
+    * sconepy.model.set_simulation_end_time(), has_simulation_ended()
+    * sconepy.current_measure(), final_measure()
+  * Progress graph
+    * Progress graph refresh rate can now be configured
+    * Progress window now shows optimization time
+  * Analysis view
+    * Analysis view now has maximum zoom level and better edge handling
+    * Data analysis and playback now remains available after simulation errors
+  * 3D Viewer can now visualize contact forces using a single arrow per body (Preferences -> User Interface -> Combine body contact forces)
+  * Messages log level can now be set in Preferences -> Scone Studio -> User Interface Settings
+  * Asymmetric model components are now shown in the Model Info window
+  * GaitStateController now has use_model_com_reference_pos for state transitions based on sagittal_pos
+
+=== Fixes ===
+  * OpenSim models now correctly load init_state when initial_load = 0
+  * ModelConverter now mirrors joint limits correctly
+  * ''FeedForwardController'' now displays an error message when there are no matching actuators
+  * scone_version is now added in LoadScenario() if a .par file is loaded
+  * Model components are now properly cleared, fixes User Input / Blueprint crash
+  * CmaPoolOptimizer now has better documentation
+
+==== SCONE 2.1.0 ====
+//Released January 9, 2023//
+
+=== New Features ===
+  * SCONE now includes a **Python API**, designed and streamlined for **machine learning** applications. Click [[https://scone.software/doku.php?id=sconepy|here]] for more information. 
+  * SCONE now fully supports Linux (Ubuntu 20.04 or higher). It can be [[https://scone.software/doku.php?id=install|installed]] via a ''.deb'' package and a ''.tar.gz'' archive.
+  * Added support for converting OpenSim4 models and scenarios to Hyfydy, via ''Tools -> Convert to Hyfydy...''
+
+=== Updates ===
+  * Measures:
+    * MuscleMeasure now supports ''force'' measurement.
+    * EffortMeasure now supports measure type ''ActuatorTorque'', use in combination with ''order'' for quadratic, cubic, etc. penalties.
+    * DofMeasure now supports ''actuator_torque''. 
+    * DofMeasure 'force' is renamed to 'limit_torque' (backwards compatible).
+  * Optimization:
+    * Improved ''MimicMeasure'' optimization performance through data caching.
+    * Optimizers now have the option to specify multiple init files, each with its own settings, using the ''init { ... }'' syntax (also in 2.0.6).
+    * CmaOptimizer now has ''enable_boundary_transformer'' option.
+    * Added Optimizer setting ''output_individual_search_points'' to write .par files for each individual search point (useful for debug purposes).
+  * 3D visualizer:
+    * The 3D visualizer can now follow specific bodies via the setting view.camera_follow_body.
+    * Perturbation forces are now visualized with longer and thinner arrows.
+  * Gait Analysis:
+    * Gait Analysis plots now automatically extend the Y-axis range to fit the data.
+    * Added option to set font sizes for gait analysis plots (Tools -> Preferences -> User Interface -> Gait Analysis).
+  * ScriptController / ScriptMeasure:
+    * Lua scripts can now convert quaternions to euler angles, via SconePy.Quat.to_euler()
+    * LuaJoint.reaction_force(), limit_torque(), limit_power(), load()
+    * Added muscle_tendon_length() and muscle_tendon_velocity(), renamed contraction_velocity() to fiber_velocity()
+    * The current timestamp can now be accessed in Lua script update() functions, via update( model, timestamp ). This allows ScriptController scripts to easily access the time since a controller is activated.
+  * .sto files can now be played back without Optimizer.
+  * Extracted data channels now includes time column.
+  * Model now supports ''neural_delays'', used SconePy Python API.
+  * OpenSim 4 simulations now only log errors.
+  * Added option to enter a Hyfydy License Key via the SCONE command line interface (sconecmd).
+  * Updated Help -> About license information.
+
+=== Fixes ===
+  * Fixed issue where 3D Viewer window would stop working after a simulation error.
+  * Improved finding the SCONE install folder and related error handling.
+  * Fixed issue where SCONE Studio would not work properly if the system locale has comma as decimal separator (Linux).
+  * Folders are no longer stored in settings if they are the default.
+  * ''BodyEulerOriSensor'' could return invalid number in rare cases, output can be slightly different now.
+  * Default ModelOpenSim3::GetSimulationEndTime() is now set to MAX.
+  * Fixed signs for contralateral ''BodyEulerOriSensor'' and ''BodyAngularVelocitySensor''.
+  * Reflex parameters with source from opposite side now have _o postfix.
+  * Move text editor cursor to line start after ''Ctrl+/''.
+  * Improved error handling when updating tutorials and examples.
+  * Updated error message when ffmpeg is missing.
+  * Removed warning for when muscle tendon length is smaller than zero.
+
+==== SCONE 2.0.6 ====
+//Released July 26, 2022//
+
+=== New Features ===
+  * Optimizers now have the option to specify multiple init files, each with its own settings, using the ''init { ... }'' syntax.
+
+=== Updates ===
+  * Lua Scripts now support the following functions:
+    * ''muscle:muscle_tendon_length()''
+    * ''muscle_tendon_velocity()''
+    * ''muscle:active_fiber_force()''
+    * ''muscle:active_force_length_multiplier()''
+    * ''muscle:passive_fiber_force()''
+    * ''muscle:max_contraction_velocity()''
+    * ''model:mass()''
+    * ''model:gravity()''
+    * renamed ''muscle:contraction_velocity()'' to ''muscle:fiber_velocity()''
+  * Lua scripts can now convert quaternions to euler angles, using ''quat:euler_angle_xyz()''.
+  * ReflexController ''delay'' is now a parameter that can be optimized.
+  * MuscleMeasure now supports "force" measurement.
+  * ''.sto'' files can now be played back if the folder contains a ''.scone'' file without an ''Optimizer''.
+  * Perturbation forces are now visualized with longer and thinner arrows, to improve visibility.
+  * Added option to set font sizes for gait analysis plots (Tools -> Preferences -> User Interface -> Gait Analysis).
+  * Removed scone_settings_schema.zml external file dependency.
+
+=== Fixes ===
+  * Fixed signs for contralateral BodyEulerOriSensor and BodyAngularVelocitySensor.
+  * Reflex parameters with source from opposite side now have _o postfix.
+
+==== SCONE 2.0.5 ====
+//Released May 27, 2022//
+
+=== Updates ===
+  * New Lua Script functions for muscles: tendon_length(), normalized_tendon_length(), tendon_slack_length().
+  * Gait Analysis plots now have 'mirror_left' option for non-sided channels (e.g. pelvis_list, pelvis_rotation).
+  * Reflexes now have 'par_name' option to override the parameter name.
+  * Model conversion tool now remembers previous input name
+
+=== Fixes ===
+  * Measure "name" property now works correctly again (regression in 2.0.4).
+
+==== SCONE 2.0.4 ====
+//Released May 13, 2022//
+
+=== New Features ===
+  * Writing evaluation data to .sto files is now optional (via Preferences -> User Interface -> File settings), data can now be written manually to .sto files via File -> Save Evaluation Data (Ctrl+Shift+E).
+  * config.scone can now be opened directly from the Optimization Results browser.
+  * GaitStateController, EffortMeasure, GaitMeasure now support omnidirectional use, via ''omnidirectional'' and ''use_initial_heading'' settings.
+  * New BodyEulerOriSensor to replace broken BodyOrientationSensor, used by default in BodyOrientationReflex
+  * DofReflex and BodyOrientationReflex now have ''mirror_left'' option, which mirrors the output for left sided actuators. Useful in combination with pelvis_list, pelvis_rotation, etc.
+
+=== Updates ===
+  * Evaluation results are now written to file in the background to decrease waiting time.
+  * Greatly improved MimicMeasure performance through data caching.
+
+=== Fixes ===
+  * Fixed issue when pressing enter on a directory to evaluate the latest .par would fail after the file had been deleted.
+  * BodyOrientationReflex opposite bodies now work correctly, using bodyname_o.
+  * Performance evaluation (Ctrl+P) with ReplicationObjective now works properly.
+
+==== SCONE 2.0.3 ====
+//Released April 19, 2022//
+
+=== Updates ===
+  * Updated Model Conversion user interface
+
+=== Fixes ===
+  * Fixed issue causing the Model Conversion Tool to remove bodies attached by WeldJoints
+  * Fixed automatic indentation with '{' or '[' inside line comments
+
+==== SCONE 2.0.2 ====
+//Released April 6, 2022//
+
+=== Updates ===
+  * Added option to export muscle activations from Coordinates
+  * Actuator Input data now includes muscle excitation
+  * Added support for activations in state_init_file, new settings state_init_file_ignore_activations and initialize_activations_from_controller
+  * Optimization Results and Analysis can now be activated through shortcut shown in Windows menu
+
+=== Fixes ===
+  * Fixed joint_motor_force max_torque application
+  * Fixed rounding error of sliders in CoordinateEditor
+  * Fixed video generation during playback (closes #4)
+
+==== SCONE 2.0.1 ====
+//Released March 17, 2022//
+
+=== Updates ===
+  * MimicMeasure can now read both .sto and .txt
+  * MimicMeasure now has activation_error_weight
+  * ReflexController now has new BodyOrientationReflex (experimental)
+
+=== Fixes ===
+  * Fixed rounding error of sliders in CoordinateEditor
+  * Fixed visualization of .obj files with extra orientation in transform
+
+==== SCONE 2.0.0 ====
+//Released February 18, 2022//
+
+SCONE 2.0 is a **major new release** with following new features:
+  * Support for //new simulation engines// OpenSim 4.3 and Hyfydy, allowing for the latest features and drastically improved optimization speeds (using Hyfydy).
+  * //Select muscles and bodies// directly in the 3D viewer.
+  * New //Model Information// window that contains information on all model components.
+  * New //Coordinate Editor// that allows you to tweak model coordinates and change initial poses.
+  * Updated //Tutorials and Examples//.
+  * Several improvements to the //Editor//, //Analysis// and //Optimization//, as well as //many bugfixes//.
+
+=== New Simulation Engines ===
+SCONE includes support for the following simulation engines:
+  * [[https://opensim.stanford.edu|OpenSim 3.3]] (Open Source)
+  * [[https://opensim.stanford.edu|OpenSim 4.3]] (Open Source)
+  * [[https://hyfydy.com|Hyfydy]] (Proprietary)
+
+All Controllers and Measures can be used interchangeably with each of these simulation engines. All engines are included in the Windows 64 bit installer for SCONE.
+
+**Hyfydy** is state-of-the-art musculoskeletal simulation software that provides a 50-100x speedup over OpenSim. See https://hyfydy.com for more information and a free trial.
+
+=== Tutorials and Examples ===
+  * All Tutorials have been updated and fine-tuned and are now available for both OpenSim and Hyfydy.
+  * Additional Examples are now included for OpenSim3, OpenSim4 and Hyfydy.
+
+=== New Components ===
+  * New //Model Info// window that shows all model properties. It can be activated by clicking on muscles or bodies in the 3D viewer.
+  * New //Coordinates// window that allows you to edit the model coordinates and export initial poses.
+  * New //Evaluation Report// window that shows information about how a Measure is computed in an evaluation.
+
+=== 3D Visualizer Improvements ===
+  * Hover over any muscle or body in the 3D viewer to see its name; click to see its properties.
+  * Muscle color can now represent activation, force or fiber length.
+  * Model geometry is now cached and loads much faster when a scenario is reloaded.
+  * Added visualization of model center-of-mass, joint moments and body moments.
+  * Viewer now supports static camera (enable via ''View –> Static Camera'').
+  * Added configuration options for tile size, tile count and contact geometry transparency.
+  * Fixed shading of scaled geometry files.
+  * Fixed scaling of .obj geometry.
+  * Many other visualization improvements and fixes.
+
+=== Editor Improvements ===
+  * Added support for drag-and-drop from the Windows File Explorer to open files.
+  * Toggle comments via ''Ctrl+/''.
+  * Duplicate selected text or the current line via ''Ctrl+U''.
+  * Reload the current document via ''Ctrl+R''.
+  * Scenario files now support inline macro expansion, e.g. ''"text${var}"'', which can be useful for adding a macro to a signature.
+  * Many more minor improvements and fixes.
+
+=== Analysis Improvements ===
+  * Added support for outputting muscle moments, moment arms, coordinate moments and powers.
+  * Added option to keep all data frames for analysis, but not for file storage.
+  * The Analysis graph now automatically scales the Y-axis to fit the data shown.
+  * Analysis view filter now supports wildcards (* and ?); activate filter with ''Ctrl+L''.
+  * Several Gait Analysis improvements and fixes.
+
+=== Optimization Improvements ===
+  * Current SCONE version is now stored in results to improve backwards compatibility in the future.
+  * Improved error handling and reporting in optimizations.
+  * New settings ''init_file_include'' and ''init_file_exclude'' to control which parameters are read from file.
+  * The Optimization Results file browser now allows users to move multiple files or folders to the recycle bin at once.
+  * Pressing the return key on a folder in Optimization Results automatically evaluates the most recent .par file in that folder.
+  * Many more fixes and improvements.
+
+=== Other Improvements ===
+  * Optimization Results can now be benchmarked with Ctrl+P and Ctrl+Shift+P.
+
+  * When editing preferences, leaving a setting blank now restores its default value.
+
+=== Other Fixes ===
+  * Camera and view settings are now applied correctly on scenario load.
+  * Added extra checks to prevent crash in case of missing filenames.
+  * fixed issue where camera control would stop working after saving image.
+  * Analysis cursor position is now more accurate with irregular time intervals.
+  * Muscles that connect to both sides of the root segment are now handled correctly
+  * Analysis windows are now updated correctly after loading a .sto from the optimization results (#247).
+  * Updated warning message when gait analysis channels are missing, removed message: "lerp_map() was called on empty map" (#247).
+  * sconecmd now supports -r in combination with -o (#230).
+  * GaitStateController transition parameters are now optimized individually when symmetric = 0 (#214).
+  * GaitStateController shows an error message (instead of crashing) when an uneven number of legs has been detected.
+  * MimicMeasure::stop_time default is now set to match end of storage file.
+  * SequentialController now correctly stores Analysis data of child controllers.
+  * Fixed issue where evaluation would start automatically when loading while playback is active.
+  * Line widths in Analysis view and progress windows now default to 1. It turns out other values lead to poor performance.
+  * Fixed checking if document is modified, increasing editing performance.
+  * Editor now gets focus after opening file.
+  * MimicMeasure error limits are now disabled (0) by default, peak_error_limit is set to 2 * average_error_limit by default.
+  * Updated documentation for GaitStateController and GaitMeasure (#69).
+  * EffortMeasure computation is now correct again when use_cost_of_transport = 0.
+  * CmaPoolOptimizer now works again.
+  * Fixed inaccurate warning of unused parameters in CmaPoolOptimizer.
+  * Fixed progress graph zooming with pooled CmaPoolOptimizer.
+  * pooled_evaluator is now properly initialized so it doesn't need to restart all threads immediately.
+  * EffortMeasure now shows name in Analysis Window and .sto output.
+  * Fixed incorrect optimization timing when optimizations took longer than 922 seconds.
+
+==== SCONE 1.5.0 ====
+//Released June 19, 2020//
+
+=== New Features ===
+  * New ''Parameter View'' window that shows all optimization parameters in the current scenario.
+  * New ''Evaluation Report'' window that shows the measure results from the most recent evaluation.
+  * Context-sensitive help: pressing F1 in the scenario shows on-line help for the keyword under the cursor.
+  * New ''StepMeasure'' for penalizing stride length and/or step duration, thanks to **Dimitar Stanev**.
+  * ''GaitStateController'' can now have single-sided controllers, using the ''legs'' parameter.
+  * Help menu now has links for ''About...'' and ''User Forum''
+  * New (very useful!) text editor option: Press ''Ctrl + /'' to toggle comments for the current selection.
+  * ''.scone'' files now support ''%%//%%'' and ''/*'' ''*/'' style comments.
+  * New menu option ''Window -> Reset Window Layout'' to restore the original window layout.
+  * ''EffortMeasure'' now supports ''SquaredMuscleActivation''.
+  * ''SequentialController'' now outputs which controller is active in the AnalysisWindow, as 'active_index'. Closes #200.
+  * ''FeedForwardController'' now has ''include'' and ''exclude'' settings for targeting specific actuators.
+  * Measures now have a ''threshold_transition setting'' for gradually decreasing the measure if they approach the threshold (if any). 
+  * ''BodyMeasure'' now uses ''direction'' and has option for magnitude.
+  * ''GaitMeasure'' ''base_bodies'' now use model foot bodies by default, instead of toes_l / toes_r. This will result in a slightly different outcome for existing scenarios that have no ''base_bodies'' specified.
+  * New command line option -b for benchmarking a scenario
+  * ''MimicMeasure'' now has ''average_error_limit'' and ''peak_error_limit'' options for early termination
+  * Option to store linear and angular momentum.
+
+=== Updates and Fixes ===
+  * ''Edit -> Find'' and ''Find Next'' now also work with .lua files.
+  * Find Text now starts at the next occurrence. Added a hint for using F3 / Shift + F3. Closes #188.
+  * ''RangePenalty'' documentation now shows min and max parameters instead of 'range'.
+  * The ''RangePenalty'' default of (-inf, inf) now works correctly with angle types, such as in ''DofMeasure'' postion / velocity.
+  * When creating a video while ffmpeg is not found, an error message is shown instead of a silent exit.
+  * Fixed issue where loading an invalid OpenSim model could crash SCONE.
+  * Fixed tab order in AnalysisView tab order between filter and select checkbox.
+  * Error for unnamed child controllers is now warning again.
+  * Fixed rare invalid cycle detection in Gait Analysis.
+  * Fixed Lua automatic indentation when using 'for' or 'while'.
+  * Simulation no longer crashes when no controller is defined.
+  * Models are now called ModelOpenSim3 / ModelOpenSim4 to be consistent with the online help. Tutorials have been updated.
+  * Current optimization progress is now shown in optimization window tooltip.
+  * SCONE now always logs to the terminal under Linux.
+  * Message "Invalid scenario settings" now shows invalid setting(s) in message window.
+  * Gait Analysis now provides more useful error messages when loading a template.
+  * No longer is a restart required after selecting a different gait analysis template.
+
+==== SCONE 1.4.0 ====
+//Released March 3, 2020//
+
+=== New Features and Updates ===
+  * Gait Analysis support, allowing users to extract gait cycles from simulation results, and compare gait parameters to norm data
+  * Scripting improvements and updates:
+    * Greatly improved error handling in Lua scripts, closes #184, closes #80, closes #81
+    * ScriptMeasure and ScriptController now support 'external_files', which can be used to add files included by a 'require' keyword. closes 
+    * Support for automatic indentation when editing Lua files
+    * Renamed LuaMuscle::fiber_force() to LuaMuscle:force()
+  * Video output and visualization:
+    * Add option to automatically set resolution of a video by resizing the viewer window (floating windows only)
+    * Video output now supports mp4 (default), avi and mov container formats
+    * Added optional visualization of Body Center of Mass (COM)
+  * Data analysis:
+    * Added option to permanently 'Keep' specific graphs in the Analysis window (''Ctrl+Shift+k''), allowing easy comparison between different results
+    * Added option to extract specific channels to separate tab-separated file, via ''Tools -> Preferences -> Advanced''
+    * Added option to output relation between dof and muscle length to file, via ''Tools -> Muscle Analysis''
+    * Added option to show model information to the messages window, via ''Tools -> &Model Analysis''
+  * FeedForwardController now supports ''SineWave'', with parameterizable ''amplitude'', ''frequency'', ''phase'', and ''offset''
+  * Added ''initial_equilibration_activation'' parameter for to Model
+  * Pressing ''F2'' in Optimization Results now allows renaming files and folders
+
+=== Fixes ===
+  * Fix several crashes related to scenario or script errors
+  * Progress window now report error message in case of flat fitness on first generation
+  * Fixed message "Could not find Optimizer": SCONE no longer tries to evaluate a .scone file that doesn't have the word "Optimizer" in it
+  * Pressing "Cancel" when asked to "Save Changes" now works correctly
+  * Fixed default file type when using "File -> Save As...", closes #186
+  * Fixed crash when trying that write to an .sto that is open in anther program, closes #185
+  * Fixed GaitMeasure step length and step duration reporting
+  * EffortMeasure Wang2012 is now guaranteed to be non-negative
+  * Fixed potential crashes in SconeStorageDataModel::timeValue(), SconeStorageDataModel::label() and SconeStorageDataModel::getSeries()
+  * Many documentation fixes and updates
+  * Viewer no longer gets keyboard focus after evaluating a .par file
+  * Double-clicking a folder in "Optimization Results" now opens the folder instead of showing an error
+
+==== SCONE 1.3.3 ====
+//Released January 7, 2020//
+
+=== New Features and Updates ===
+
+  * Updates to ScriptController and ScriptMeasure:
+    * LuaBody now has support for mass(), inertia_diagonal(), closes #176
+    * LuaDofs can now be used as actuators, through is_actuated(), add_input(), input(), min_input(), max_input(), min_torque(), max_torque(). See online documentation for details. closes #177
+    * Added Lua string library to ScriptController and ScriptMeasure, closes #95
+    * ScriptController init function now has 'side' parameter, which denotes if the controller is for a specific side (-1 = left, 0 = any, 1 = right). closes #96 
+    * Documentation updates
+  * Added support for concurrent_optimizations in CmaPoolOptimizer
+  * New output channels for muscles: mtu_length, mtu_velocity
+  * Improved performance of writing .sto output
+  * Added simulation statistics in output
+
+=== Fixes ===
+  * StudioModel no longer crashes when objective is no ModelObjective
+  * Fixed crash when trying to save as an unknown file format
+  * Improved error message when an invalid state is entered in GaitStateController. closes #179
+
+==== SCONE 1.3.2 ====
+//Released December 10, 2019//
+
+=== New Features and Updates ===
+  * Added support for displaying .obj and .stl files
+  * Display geometries that exist in the model folder are now automatically copied to the output folder during optimization. **To prevent excessive copies, please copy the display geometries to the shared 'geometries' folder**.
+  * Optimizer report now includes time, number_of_evals, evals_per_sec
+
+=== Fixes ===
+  * Fixed issue causing the initial parameter file (''init_file'') of an optimization not to be copied to the output folder, making it impossible to playback optimization results that use ''init_file''
+  * ''GaitStateController'' now displays a proper warning message when no legs are defined in the model
+  * Increased maximum data output frequency to 1e6
+
+==== SCONE 1.3.1 ====
+//Released November 27, 2019//
+
+=== New Features and Updates ===
+  * Support for building SCONE on Linux, many thanks to **Dimitar Stanev**
+  * Support for Travis-CI build integration, many thanks to **Dimitar Stanev** and **Chris Dembia**
+  * Added support for optimizing OpenSim models with ''ContactMesh'' contact geometry
+  * 3D Viewer settings are now remembered when restarting SCONE
+  * Added joint force visualization option to 3D viewer
+  * Improved support for the concept of //legs//, which is used by ''GaitController'' and ground reaction force reporting. Model-specific leg elements can now be specified through ''leg_upper_body'' and ''leg_contact_force'' parameters in OpenSim3Model. Previously, these values were hard-coded to their default values ''femur'' and ''foot''.
+
+=== Fixes ===
+  * Fixed issue where duplicate external resources would cause an error during optimization
+  * GaitMeasure documentation of upper_body and base_bodies
+  * Fixed infinite loop when no suitable initial state could be found in models that define contact geometry but no contact force
+  * Resolved issue where SCONE could crash if a ContactGeometry for a foot body segment did not exist
+
+==== SCONE 1.3.0 ====
+//Released November 12, 2019//
+
+=== New Features and Updates ===
+  * SCONE scenarios are now loaded an visualized immediately after a file is opened or saved
+  * Improved support for editing and optimizing more model properties (using ''Properties { ... }'') directly in the SCONE scenario. These include ContactGeometry (position, radius, etc.), Joint, and Coordinate properties. Closes #78
+  * Major performance improvement of the SCONE User Interface when the 3D visualizer is not actively used
+  * 3D viewer now supports keyboard shortcuts for orbit (''Left'', ''Right'', ''PgUp'', ''PgDn''), pan (''Shift + Arrow keys'') and zoom (''Up'' and ''Down'')
+  * ''Ctrl + Space'' now toggles playback
+  * ''Ctrl + E'' now evaluates the currently selected scenario
+  * Visualizer no longer uses emissive component, added ambient_intensity parameter
+  * SCONE Unit tests are now performed in parallel for improved performance
+
+=== Fixes ===
+  * When optimizing a scenario, the //copied// versions of models and scripts are now used, so you can freely edit the originals during an active optimization
+  * Fixed incorrect "Please select a .scone file" error while optimizing or evaluating a scenario
+  * ''PieceWiseLinear'' and ''PieceWiseConstant'' functions now check if ''dt > 0''
+  * ''ImitationObjective'' was broken, now it works again
+
+==== SCONE 1.2.3 ====
+//Released September 13, 2019//
+
+=== Fixes ===
+  * ScriptMeasure / ScriptController: Fixed issue causing contact_force(), contact_moment() and contact_point() to return zero
+  * ScriptMeasureJump.lua (from Tutorial 6a) now demonstrates use of body:contact_force()
+
+==== SCONE 1.2.2 ====
+//Released September 9, 2019//
+
+=== Fixes ===
+  * ScriptMeasure / ScriptController: Contact forces are now accessed correctly using contact_force(), contact_moment() and contact_point()
+  * File Save (''Ctrl + s'') now works with .lua files (closes #77)
+  * Open File (''Ctrl + o'') now shows all supported file formats by default
+  * Jumping tutorials now explicitly maximize results
+  * Documentation fixes
+  * Minor performance enhancements
+
+==== SCONE 1.2.1 ====
+//Released July 25, 2019//
+
+=== Fixes ===
+  * ScriptController and ScriptMeasure: Lua scripts now support 'require' for including other scripts located in the same folder
+  * FeedForwardController now supports CoordinateActuators
+  * FeedForwardController no longer crashes when no actuators could be found
+
+==== SCONE 1.2.0 ====
+//Released June 25, 2019//
+
+=== New Features and Updates ===
+  * Contacts forces are now correctly reported and displayed in the SCONE 3D visualizer.
+  * Ground plane visualization now supports tilt and offsets.
+  * GaitMeasure takes into account ground plane slopes when detecting falling.
+  * Improved support for defining symmetric / asymmetric controllsers. The 'symmetric' property now works as expected in all controllers and is inherited from parent controllers if not specified (root controller defaults to true).
+  * Scripting (ScriptMeasure and ScriptController):
+    * Added support store_data() for writing data to .sto and SCONE analysis window
+    * Improved error handling and reporting for scripts
+    * added body:point_pos and body:point_vel
+    * added functionality to LuaVec3 and LuaQuat (see reference manual)
+  * Added warning in folder preferences dialog to avoid network drives (issue #53)
+  * Pressing F5 will now evaluate the currently active scenario (if any)
+  * When pressing Ctrl + T or Ctrl + F5 while a .lua file is active, scone tries to open a .scone instead.
+  * Updated tutorials and documentation
+
+=== Fixes ===
+  * All open files are now checked for modification when running a scenario
+  * Close current tab (Ctrl+W) now works correctly
+  * Jump tutorials now use correct init_file
+  * JumpMeasure now supports both 'body' and 'target_body', matching documentation and maintaining backwards compatibility
+  * Text modification detection now works properly with undo
+  * Text documents are now automatically focused when opened
+
+==== SCONE 1.1.1 ====
+//Released May 29, 2019//
+
+=== New Features and Updates ===
+  * Added new MuscleMeasure for penalizing muscle activation, length and contraction velocity (issue #36).
+  * RangePenalty now supports 'mode' setting, allowing the final penalty to be the 'average' (default), 'lowest', or 'highest' of all recorded
+  * New measure_type in EfforMeasure: SquaredMuscleStress. This minimizes the sum of (F/PCSA)^2 for all muscles.
+  * Controllers now have 'name' member that is used as a prefix for all parameter names. This should prevent undesired parameter name clashes when combining controllers. CompositeController displays warning when child controllers have identical names.
+  * Added warning in folder preferences dialog to avoid network drives (issue #53)
+  * Documentation updates
+  * Tutorial updates
+
+=== Fixes ===
+  * SequentialController now works correctly
+  * NoiseController more accurately handles cases where the noise STD is zero
+  * tutorial 6b, renamed 'gyro' to 'external balance device'
+
+==== SCONE 1.1.0 ====
+//Released May 20, 2019//
+
+=== New Features and Updates ===
+  * SCONE now has a powerful new scripting interface for custom controllers and measures
+    * Using the lua scripting language (http://lua.org)
+    * Create custom controllers using ScriptController
+    * Create custom measures using ScriptMeasures
+    * Support for writing custom data to .sto and SCONE Analysis window
+  * The SCONE Studio editor now supports Find (Ctrl+F) and Find Next / Previous (F3 / Shift+F3)
+  * The .SCONE file format is now more strict:
+    * Comments using '';'' ''%%//%%'' ''/*'' and ''*/'' are no longer supported
+    * Only single line comments '#' and multi-line comments '###' are supported
+  * Improved unit testing
+  * Many documentation updates and fixes
+
+=== Fixes ===
+  * Jump tutorials now use correct init_file
+  * Editor now handles undo/redo of document formatting as single step
+  * JumpMeasure now supports both 'body' and 'target_body', matching documentation and keeping backwards compatibility
+
+==== SCONE 1.0.0 ====
+//Released April 18, 2019//
+
+=== Updates ===
+  * Documentation updates
+  * Depricated StateController, TimeStateController and SensorStateController
+
+==== SCONE 0.22.1 BETA ====
+//Released April 16, 2019//
+
+=== Updates ===
+  * Documentation updates
+  * Updates to unit testing
+  * SCONE now uses OpenSceneGraph 3.4.1 (see https://openscenegraph.org)
+
+=== Fixes ===
+  * SCONE now ignores the initial_load setting when a model does not have contact geometry, preventing the software from hanging.
+
+==== SCONE 0.22.0 BETA ====
+//Released April 4, 2019//
+
+=== Updates ===
+  * SCONE now displays a warning dialog when a scenario contains invalid setting
+  * New and updated tutorials
+  * Added keyboard shurtcuts in SCONE viewer:
+    * 'r' reset viewer camera
+    * 'x' view model along x direction
+    * 'y' view model along y direction
+    * 'z' view model along z direction
+  * Improved reading and error reporting of SCONE scenarios
+
+=== Fixes ===
+  * Fixed visualization of scaled OpenSim models (OpenSim3)
+  * Restored DATE_TIME_EXACT tag in signatures
+
+==== SCONE 0.21.0 ALPHA ====
+//Released February 13, 2019//
+
+=== Updates ===
+  * New tutorials
+  * Improved scone scenario notation, 'type' parameter can now be omitted
+  * Model properties can now be set via ModelProperties
+  * External files can now be included using << FILENAME >>
+  * Improved appearance
+  * Added unit tests
+  * DATE_TIME year now uses 2 digits
+
+=== Fixes ===
+  * NoiseController now works when noise sigma is zero
+  * Better handling of upper / lower parameter bounds during optimizaiton
+
+==== SCONE 0.20.1 ALPHA ====
+//Released January 8, 2019//
+
+=== Fixes ===
+  * Issue where negative tendon lengths would cause a crash in the visualization
+  * Issue where simulations with a duration with a decimal point would not terminate correctly
+
+==== SCONE 0.20.0 ALPHA ====
+//Released December 14, 2018//
+
+=== Updates ===
+  * Ground reaction force is now output both as normalized [gBW] as unnormalized [N] data.
+  * New data output: Center of Pressure (CoP) and Ground Reaction Moment [Nm] 
+
+==== SCONE 0.19.4 ALPHA ====
+//Released December 6, 2018//
+
+=== Fixes ===
+  * Fixed regression reading vector data
+
+==== SCONE 0.19.3 ALPHA ====
+//Released December 6, 2018//
+
+=== Fixes ===
+  * When evaluating a scenario from sconecmd.exe, the average parameters are now used instead of the best, in order to be consistent with scenario test (Ctrl + T) from SCONE studio.
+
+==== SCONE 0.19.2 ALPHA ====
+//Released December 5, 2018//
+
+=== Fixes ===
+  * Fixed issue reading state_init_optimization.exclude from legacy scripts
+  * Fixed issue where data output settings were not read when running from command-line
+
+==== SCONE 0.19.1 ALPHA ====
+//Released November 19, 2018//
+
+=== Updates ===
+  * Ground plane can now be hidden
+
+=== Fixes ===
+  * Fixed auto-formatting issues in scone editor
+  * Correctly handle transform and scale of display geometry
+
+==== SCONE 0.19.0 ALPHA ====
+//Released November 14, 2018//
+
+=== New Features and Updates ===
+  * Improved support for batch processing through the command line interface
+  * Added setting for output video quality and video frame rate
+  * Example updates
+
+==== SCONE 0.18.0 ALPHA ====
+//Released October 17, 2018//
+
+=== New Features and Updates ===
+  * MuscleReflex can now act with activation as source (using KA, A0 and allow_neg_A)
+  * Reflexes can now use contralateral sources, using ''_o'' postfix.
+  * Added initial_load and initial_load_dof to allow control over the initial position of the model
+  
+=== Fixes ===
+  * Sided reflex data in analysis output is now displayed correctly
+  * Invalid initial_load settings now produce a warning instead of an error
+  * Documentation fixes
+  
+==== SCONE 0.17.1 ALPHA ====
+//Released October 12, 2018//
+
+=== Fixes ===
+  * Fixed issue where settings could not be loaded the first time
+  * Fixed error in the Gait GH2010 example
+
+==== SCONE 0.17.0 ALPHA ====
+//Released October 11, 2018//
+
+=== New Features and Updates ===
+  * Many visualization improvements
+  * New, more robust system for storing settings
+  * Example gait model updates (fixed gastroc length issue) 
+  * Documentation updates
+
+=== Fixes ===
+  * Several minor stability improvements
+
+==== SCONE 0.16.0 ALPHA ====
+//Released October 5, 2018//
+
+=== New Features and Updates ===
+  * NoiseController for simulating Motor Noise
+  * BodyMeasure for measuring position, speed and velocity of a point on a body
+  * JumpMeasure now has offset on body for measuring height
+  * Controllers can now be defined outside Model
+  * Updated Examples
+
+=== Fixes ===
+  * Simulation errors are now properly reported
+  * .par filenames are now written correctly with extremely high / low fitness
+
+==== SCONE 0.15.0 and earlier ====
+//Changes to SCONE are officially published since version 0.16.0//
